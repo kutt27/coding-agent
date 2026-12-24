@@ -16,6 +16,7 @@
     "@hono/node-server": "^1.14.0",
     "@langchain/langgraph-sdk": "^0.0.70",
     "@linear/sdk": "^38.0.0",
+    "@octokit/webhooks": "^14.4.0",
     "@open-swe/shared": "workspace:*",
     "@slack/bolt": "^4.2.0",
     "@slack/web-api": "^7.8.0",

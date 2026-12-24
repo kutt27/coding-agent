@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { TeamSettings, TeamSettingsUpdateInput } from "@open-swe/shared";
 import { getDb } from "../client.js";
-import { teamSettings } from "../schema.js";
+import { enabledReviewRepos, teamSettings } from "../schema.js";
 
 const DEFAULT_ID = "default";
 
@@ -58,6 +58,16 @@ export async function getTeamSettings(): Promise<TeamSettings> {
     throw new Error("Failed to initialize team settings");
   }
   return toTeamSettings(retry[0]);
+}
+
+export async function isReviewEnabled(fullName: string): Promise<boolean> {
+  const db = getDb();
+  const rows = await db
+    .select()
+    .from(enabledReviewRepos)
+    .where(eq(enabledReviewRepos.fullName, fullName))
+    .limit(1);
+  return rows[0]?.enabled ?? false;
 }
 
 export async function updateTeamSettings(

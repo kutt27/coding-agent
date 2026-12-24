@@ -8,6 +8,7 @@ import { profileRoutes } from "./routes/dashboard/profiles.js";
 import { teamSettingsRoutes } from "./routes/dashboard/team-settings.js";
 import { threadRoutes } from "./routes/dashboard/threads.js";
 import { healthRoutes } from "./routes/health.js";
+import { githubWebhookRoutes } from "./routes/webhooks/github.js";
 import { linearWebhookRoutes } from "./routes/webhooks/linear.js";
 import { slackWebhookRoutes } from "./routes/webhooks/slack.js";
 
@@ -30,6 +31,7 @@ export function createApp() {
   app.route("/dashboard/api", threadRoutes);
   app.route("/webhooks/slack", slackWebhookRoutes);
   app.route("/webhooks/linear", linearWebhookRoutes);
+  app.route("/webhooks/github", githubWebhookRoutes);
   app.route("/health", healthRoutes);
 
   return app;
