@@ -1,0 +1,10 @@
+{
+  "name": "open-swe",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "lint": "pnpm -r run lint",
+    "test": "pnpm -r run test",
+    "typecheck": "pnpm -r run typecheck"
+  }
+}
