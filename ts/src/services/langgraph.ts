@@ -41,6 +41,8 @@ export async function deleteThread(threadId: string): Promise<void> {
   await getLangGraphClient().threads.delete(threadId);
 }
 
+export type MultitaskStrategy = "interrupt" | "enqueue" | "reject" | "rollback";
+
 export interface DispatchRunOptions {
   threadId: string;
   assistantId?: string;
@@ -48,6 +50,7 @@ export interface DispatchRunOptions {
   config: { configurable: Record<string, unknown> };
   metadata?: Record<string, unknown>;
   source: string;
+  multitaskStrategy?: MultitaskStrategy;
 }
 
 export async function dispatchAgentRun(options: DispatchRunOptions) {
@@ -62,12 +65,16 @@ export async function dispatchAgentRun(options: DispatchRunOptions) {
       source: options.source,
       ...(agentVersion ? { LANGSMITH_AGENT_VERSION: agentVersion } : {}),
     },
-    multitaskStrategy: "interrupt",
+    multitaskStrategy: options.multitaskStrategy ?? "interrupt",
   });
 }
 
 export async function cancelRun(threadId: string, runId: string): Promise<void> {
   await getLangGraphClient().runs.cancel(threadId, runId);
+}
+
+export async function listRuns(threadId: string) {
+  return getLangGraphClient().runs.list(threadId);
 }
 
 export async function* streamThreadEvents(

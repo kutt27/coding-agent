@@ -15,6 +15,7 @@ const { mockClient, ClientCtor } = vi.hoisted(() => {
       create: vi.fn(),
       cancel: vi.fn(),
       stream: vi.fn(),
+      list: vi.fn(),
     },
   };
   return { mockClient: client, ClientCtor: vi.fn(() => client) };
@@ -33,6 +34,7 @@ import {
   getThread,
   getThreadHistory,
   getThreadState,
+  listRuns,
   searchThreads,
   streamThreadEvents,
   updateThreadMetadata,
@@ -113,6 +115,28 @@ describe("langgraph service", () => {
   it("cancelRun forwards to runs.cancel", async () => {
     await cancelRun("t1", "r1");
     expect(mockClient.runs.cancel).toHaveBeenCalledWith("t1", "r1");
+  });
+
+  it("listRuns forwards to runs.list", async () => {
+    mockClient.runs.list.mockResolvedValue([{ run_id: "r1" }]);
+    await listRuns("t1");
+    expect(mockClient.runs.list).toHaveBeenCalledWith("t1");
+  });
+
+  it("dispatchAgentRun honors a custom multitaskStrategy", async () => {
+    mockClient.runs.create.mockResolvedValue({ run_id: "r3" });
+    await dispatchAgentRun({
+      threadId: "t1",
+      source: "dashboard",
+      multitaskStrategy: "enqueue",
+      input: { messages: [] },
+      config: { configurable: {} },
+    });
+    expect(mockClient.runs.create).toHaveBeenCalledWith(
+      "t1",
+      "agent",
+      expect.objectContaining({ multitaskStrategy: "enqueue" }),
+    );
   });
 
   it("deleteThread forwards to threads.delete", async () => {
