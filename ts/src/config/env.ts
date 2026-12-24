@@ -17,6 +17,7 @@ export const envSchema = z.object({
 
   // Dashboard
   DASHBOARD_BASE_URL: z.string().url(),
+  DASHBOARD_API_BASE_URL: z.string().url().optional(),
   DASHBOARD_JWT_SECRET: z.string().min(1),
 
   // Webhooks
