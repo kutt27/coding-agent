@@ -8,7 +8,18 @@ importers:
 
   .: {}
 
-  shared: {}
+  shared:
+    dependencies:
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.0
+        version: 3.2.7(@types/node@22.20.8)(tsx@4.23.16)
 
   ts:
     dependencies:
