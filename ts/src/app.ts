@@ -8,6 +8,7 @@ import { profileRoutes } from "./routes/dashboard/profiles.js";
 import { teamSettingsRoutes } from "./routes/dashboard/team-settings.js";
 import { threadRoutes } from "./routes/dashboard/threads.js";
 import { healthRoutes } from "./routes/health.js";
+import { slackWebhookRoutes } from "./routes/webhooks/slack.js";
 
 export function createApp() {
   const app = new Hono();
@@ -26,6 +27,7 @@ export function createApp() {
   app.route("/dashboard/api", profileRoutes);
   app.route("/dashboard/api", teamSettingsRoutes);
   app.route("/dashboard/api", threadRoutes);
+  app.route("/webhooks/slack", slackWebhookRoutes);
   app.route("/health", healthRoutes);
 
   return app;
