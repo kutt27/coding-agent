@@ -4,6 +4,7 @@ import { env } from "./config/env.js";
 import { githubAuthRoutes } from "./routes/auth/github.js";
 import { meRoutes } from "./routes/dashboard/me.js";
 import { optionsRoutes } from "./routes/dashboard/options.js";
+import { threadRoutes } from "./routes/dashboard/threads.js";
 import { healthRoutes } from "./routes/health.js";
 
 export function createApp() {
@@ -20,6 +21,7 @@ export function createApp() {
   app.route("/dashboard/api/auth", githubAuthRoutes);
   app.route("/dashboard/api", meRoutes);
   app.route("/dashboard/api", optionsRoutes);
+  app.route("/dashboard/api", threadRoutes);
   app.route("/health", healthRoutes);
 
   return app;
