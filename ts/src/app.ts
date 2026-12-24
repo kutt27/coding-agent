@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { env } from "./config/env.js";
 import { githubAuthRoutes } from "./routes/auth/github.js";
+import { agentInstructionRoutes } from "./routes/dashboard/agent-instructions.js";
 import { meRoutes } from "./routes/dashboard/me.js";
 import { optionsRoutes } from "./routes/dashboard/options.js";
 import { profileRoutes } from "./routes/dashboard/profiles.js";
@@ -28,6 +29,7 @@ export function createApp() {
   app.route("/dashboard/api/auth", githubAuthRoutes);
   app.route("/dashboard/api", meRoutes);
   app.route("/dashboard/api", optionsRoutes);
+  app.route("/dashboard/api", agentInstructionRoutes);
   app.route("/dashboard/api", profileRoutes);
   app.route("/dashboard/api", reviewStyleRoutes);
   app.route("/dashboard/api", teamSettingsRoutes);
