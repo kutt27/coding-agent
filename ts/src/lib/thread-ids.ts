@@ -27,3 +27,7 @@ export function generateGithubPrThreadId(owner: string, repo: string, branch: st
 export function generateReviewerThreadId(owner: string, repo: string, prNumber: number): string {
   return deterministicUuid(`${owner}/${repo}/pr/${prNumber}/reviewer`);
 }
+
+export function generateAnalyzerThreadId(fullName: string): string {
+  return deterministicUuid(`analyzer:${fullName}`);
+}

@@ -5,6 +5,7 @@ import { githubAuthRoutes } from "./routes/auth/github.js";
 import { meRoutes } from "./routes/dashboard/me.js";
 import { optionsRoutes } from "./routes/dashboard/options.js";
 import { profileRoutes } from "./routes/dashboard/profiles.js";
+import { reviewStyleRoutes } from "./routes/dashboard/review-styles.js";
 import { teamSettingsRoutes } from "./routes/dashboard/team-settings.js";
 import { threadRoutes } from "./routes/dashboard/threads.js";
 import { healthRoutes } from "./routes/health.js";
@@ -28,6 +29,7 @@ export function createApp() {
   app.route("/dashboard/api", meRoutes);
   app.route("/dashboard/api", optionsRoutes);
   app.route("/dashboard/api", profileRoutes);
+  app.route("/dashboard/api", reviewStyleRoutes);
   app.route("/dashboard/api", teamSettingsRoutes);
   app.route("/dashboard/api", threadRoutes);
   app.route("/webhooks/slack", slackWebhookRoutes);
