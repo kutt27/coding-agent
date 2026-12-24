@@ -74,6 +74,21 @@ export async function findOpenPrsForBranch(
   }));
 }
 
+export async function postIssueComment(args: {
+  owner: string;
+  repo: string;
+  issueNumber: number;
+  body: string;
+}): Promise<void> {
+  const octokit = await getGithubClient();
+  await octokit.rest.issues.createComment({
+    owner: args.owner,
+    repo: args.repo,
+    issue_number: args.issueNumber,
+    body: args.body,
+  });
+}
+
 export async function fetchIssueComments(
   owner: string,
   repo: string,
