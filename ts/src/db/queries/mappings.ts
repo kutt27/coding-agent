@@ -1,6 +1,36 @@
 import { eq, sql } from "drizzle-orm";
+import type { UserMapping } from "@open-swe/shared";
 import { getDb } from "../client.js";
 import { userMappings } from "../schema.js";
+
+type UserMappingRow = typeof userMappings.$inferSelect;
+
+export function toUserMapping(row: UserMappingRow): UserMapping {
+  return {
+    githubLogin: row.githubLogin,
+    workEmail: row.workEmail,
+    slackUserId: row.slackUserId,
+    source: row.source,
+    status: row.status ?? "active",
+    createdAt: (row.createdAt ?? new Date()).toISOString(),
+    updatedAt: (row.updatedAt ?? new Date()).toISOString(),
+  };
+}
+
+export async function listUserMappings(): Promise<UserMapping[]> {
+  const db = getDb();
+  const rows = await db.select().from(userMappings);
+  return rows.map(toUserMapping);
+}
+
+export async function deleteUserMapping(githubLogin: string): Promise<boolean> {
+  const db = getDb();
+  const rows = await db
+    .delete(userMappings)
+    .where(eq(userMappings.githubLogin, githubLogin))
+    .returning();
+  return rows.length > 0;
+}
 
 export async function getMappingBySlackUser(slackUserId: string) {
   const db = getDb();
