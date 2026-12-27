@@ -7,6 +7,7 @@ import { meRoutes } from "./routes/dashboard/me.js";
 import { optionsRoutes } from "./routes/dashboard/options.js";
 import { profileRoutes } from "./routes/dashboard/profiles.js";
 import { reviewStyleRoutes } from "./routes/dashboard/review-styles.js";
+import { reviewRoutes } from "./routes/dashboard/reviews.js";
 import { scheduleRoutes } from "./routes/dashboard/schedules.js";
 import { teamSettingsRoutes } from "./routes/dashboard/team-settings.js";
 import { threadRoutes } from "./routes/dashboard/threads.js";
@@ -33,6 +34,7 @@ export function createApp() {
   app.route("/dashboard/api", agentInstructionRoutes);
   app.route("/dashboard/api", profileRoutes);
   app.route("/dashboard/api", reviewStyleRoutes);
+  app.route("/dashboard/api", reviewRoutes);
   app.route("/dashboard/api", scheduleRoutes);
   app.route("/dashboard/api", teamSettingsRoutes);
   app.route("/dashboard/api", threadRoutes);

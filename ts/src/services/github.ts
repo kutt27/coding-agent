@@ -107,3 +107,86 @@ export async function fetchIssueComments(
     body: comment.body ?? "",
   }));
 }
+
+export async function fetchPrDiff(owner: string, repo: string, number: number): Promise<string> {
+  const octokit = await getGithubClient();
+  const response = await octokit.request("GET /repos/{owner}/{repo}/pulls/{pull_number}", {
+    owner,
+    repo,
+    pull_number: number,
+    headers: { accept: "application/vnd.github.diff" },
+  });
+  return response.data as unknown as string;
+}
+
+export interface GithubReviewComment {
+  id: number;
+  author: string;
+  body: string;
+  file: string | null;
+  line: number | null;
+  createdAt: string;
+}
+
+export async function fetchPrReviewComments(
+  owner: string,
+  repo: string,
+  number: number,
+): Promise<GithubReviewComment[]> {
+  const octokit = await getGithubClient();
+  const { data } = await octokit.rest.pulls.listReviewComments({
+    owner,
+    repo,
+    pull_number: number,
+    per_page: 100,
+  });
+  return data.map((comment) => ({
+    id: comment.id,
+    author: comment.user?.login ?? "unknown",
+    body: comment.body,
+    file: comment.path ?? null,
+    line: comment.line ?? comment.original_line ?? null,
+    createdAt: comment.created_at,
+  }));
+}
+
+export async function createPrReviewComment(args: {
+  owner: string;
+  repo: string;
+  number: number;
+  body: string;
+  file?: string;
+  line?: number;
+  commitId?: string;
+}): Promise<void> {
+  const octokit = await getGithubClient();
+  if (args.file && args.line) {
+    let commitId = args.commitId;
+    if (!commitId) {
+      const { data: pr } = await octokit.rest.pulls.get({
+        owner: args.owner,
+        repo: args.repo,
+        pull_number: args.number,
+      });
+      commitId = pr.head.sha;
+    }
+    await octokit.rest.pulls.createReviewComment({
+      owner: args.owner,
+      repo: args.repo,
+      pull_number: args.number,
+      body: args.body,
+      commit_id: commitId,
+      path: args.file,
+      line: args.line,
+      side: "RIGHT",
+    });
+    return;
+  }
+
+  await octokit.rest.issues.createComment({
+    owner: args.owner,
+    repo: args.repo,
+    issue_number: args.number,
+    body: args.body,
+  });
+}
