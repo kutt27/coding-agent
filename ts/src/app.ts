@@ -8,6 +8,7 @@ import { chatRoutes } from "./routes/dashboard/chat.js";
 import { credentialRoutes } from "./routes/dashboard/credentials.js";
 import { meRoutes } from "./routes/dashboard/me.js";
 import { optionsRoutes } from "./routes/dashboard/options.js";
+import { planRoutes } from "./routes/dashboard/plans.js";
 import { profileRoutes } from "./routes/dashboard/profiles.js";
 import { reviewStyleRoutes } from "./routes/dashboard/review-styles.js";
 import { reviewRoutes } from "./routes/dashboard/reviews.js";
@@ -38,6 +39,7 @@ export function createApp() {
   app.route("/dashboard/api", agentInstructionRoutes);
   app.route("/dashboard/api", chatRoutes);
   app.route("/dashboard/api", credentialRoutes);
+  app.route("/dashboard/api", planRoutes);
   app.route("/dashboard/api", profileRoutes);
   app.route("/dashboard/api", reviewStyleRoutes);
   app.route("/dashboard/api", reviewRoutes);
