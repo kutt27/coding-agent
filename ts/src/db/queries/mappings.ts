@@ -32,6 +32,38 @@ export async function deleteUserMapping(githubLogin: string): Promise<boolean> {
   return rows.length > 0;
 }
 
+export interface UpsertMappingInput {
+  githubLogin: string;
+  slackUserId: string;
+  workEmail: string | null;
+  source: string;
+  status?: string;
+}
+
+export async function upsertUserMapping(input: UpsertMappingInput): Promise<void> {
+  const db = getDb();
+  const status = input.status ?? "active";
+  await db
+    .insert(userMappings)
+    .values({
+      githubLogin: input.githubLogin,
+      slackUserId: input.slackUserId,
+      workEmail: input.workEmail,
+      source: input.source,
+      status,
+    })
+    .onConflictDoUpdate({
+      target: userMappings.githubLogin,
+      set: {
+        slackUserId: input.slackUserId,
+        workEmail: input.workEmail,
+        source: input.source,
+        status,
+        updatedAt: new Date(),
+      },
+    });
+}
+
 export async function getMappingBySlackUser(slackUserId: string) {
   const db = getDb();
   const rows = await db

@@ -2,8 +2,10 @@ import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import { messageInputSchema } from "@open-swe/shared";
 import { env } from "../../config/env.js";
+import { parseRepoFullName } from "../../lib/repo.js";
 import { buildThreadSummary } from "../../lib/thread-summary.js";
 import { requireSession, type AppEnv } from "../../middleware/session.js";
+import { fetchPrDiff } from "../../services/github.js";
 import {
   cancelRun,
   deleteThread,
@@ -25,6 +27,33 @@ threadRoutes.get("/threads", requireSession, async (c) => {
   return c.json(threads.map((thread) => buildThreadSummary(thread, session.sub)));
 });
 
+threadRoutes.get("/threads/sidebar", requireSession, async (c) => {
+  const session = c.get("session");
+  const threads = await searchThreads({ github_login: session.sub });
+  const summaries = threads
+    .map((thread) => buildThreadSummary(thread, session.sub))
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .slice(0, 50);
+  return c.json(summaries);
+});
+
+threadRoutes.get("/threads/page", requireSession, async (c) => {
+  const session = c.get("session");
+  const rawLimit = Number(c.req.query("limit") ?? 20);
+  const rawOffset = Number(c.req.query("offset") ?? 0);
+  const limit = Math.min(Math.max(Number.isFinite(rawLimit) ? Math.trunc(rawLimit) : 20, 1), 100);
+  const offset = Math.max(Number.isFinite(rawOffset) ? Math.trunc(rawOffset) : 0, 0);
+
+  const threads = await searchThreads({ github_login: session.sub }, { limit, offset });
+  const summaries = threads.map((thread) => buildThreadSummary(thread, session.sub));
+  return c.json({
+    threads: summaries,
+    limit,
+    offset,
+    nextOffset: summaries.length === limit ? offset + limit : null,
+  });
+});
+
 threadRoutes.get("/threads/:threadId", requireSession, async (c) => {
   const session = c.get("session");
   const { threadId } = c.req.param();
@@ -36,6 +65,49 @@ threadRoutes.get("/threads/:threadId", requireSession, async (c) => {
 
   const state = await getThreadState(threadId);
   return c.json({ ...buildThreadSummary(thread, session.sub), state });
+});
+
+threadRoutes.get("/threads/:threadId/pr-diff", requireSession, async (c) => {
+  const { threadId } = c.req.param();
+  const thread = await getThread(threadId);
+  if (!thread || typeof thread.thread_id !== "string") {
+    return c.json({ error: "Thread not found" }, 404);
+  }
+
+  const metadata = (thread.metadata ?? {}) as Record<string, unknown>;
+  const fullName =
+    typeof metadata.repo_full_name === "string"
+      ? metadata.repo_full_name
+      : typeof metadata.repo === "string"
+        ? metadata.repo
+        : null;
+  const pr = metadata.pr as { number?: number } | undefined;
+  const repo = fullName ? parseRepoFullName(fullName) : null;
+  if (!repo || !pr?.number) {
+    return c.json({ error: "Thread has no pull request" }, 404);
+  }
+
+  const diff = await fetchPrDiff(repo.owner, repo.name, pr.number);
+  return c.text(diff, 200, { "Content-Type": "text/plain; charset=utf-8" });
+});
+
+threadRoutes.get("/threads/:threadId/recovery.patch", requireSession, async (c) => {
+  const { threadId } = c.req.param();
+  const thread = await getThread(threadId);
+  if (!thread || typeof thread.thread_id !== "string") {
+    return c.json({ error: "Thread not found" }, 404);
+  }
+
+  const metadata = (thread.metadata ?? {}) as Record<string, unknown>;
+  const patch = typeof metadata.recovery_patch === "string" ? metadata.recovery_patch : null;
+  if (!patch) {
+    return c.json({ error: "No recovery patch available" }, 404);
+  }
+
+  return c.text(patch, 200, {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Content-Disposition": `attachment; filename="${threadId}.patch"`,
+  });
 });
 
 threadRoutes.post("/threads/:threadId/stream/events", requireSession, async (c) => {

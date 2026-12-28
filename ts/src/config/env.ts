@@ -25,6 +25,8 @@ export const envSchema = z.object({
   SLACK_BOT_TOKEN: z.string().min(1),
   SLACK_BOT_USER_ID: z.string().min(1),
   SLACK_BOT_USERNAME: z.string().min(1),
+  SLACK_CLIENT_ID: z.string().optional(),
+  SLACK_CLIENT_SECRET: z.string().optional(),
   LINEAR_WEBHOOK_SECRET: z.string().min(1),
   LINEAR_API_KEY: z.string().optional(),
   GITHUB_WEBHOOK_SECRET: z.string().min(1),

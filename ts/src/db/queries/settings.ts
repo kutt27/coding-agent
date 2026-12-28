@@ -70,6 +70,34 @@ export async function isReviewEnabled(fullName: string): Promise<boolean> {
   return rows[0]?.enabled ?? false;
 }
 
+export interface EnabledReviewRepo {
+  fullName: string;
+  enabled: boolean;
+}
+
+export async function listEnabledReviewRepos(): Promise<EnabledReviewRepo[]> {
+  const db = getDb();
+  const rows = await db.select().from(enabledReviewRepos);
+  return rows.map((row) => ({ fullName: row.fullName, enabled: row.enabled ?? true }));
+}
+
+export async function setEnabledReviewRepo(
+  fullName: string,
+  enabled: boolean,
+): Promise<EnabledReviewRepo> {
+  const db = getDb();
+  const rows = await db
+    .insert(enabledReviewRepos)
+    .values({ fullName, enabled })
+    .onConflictDoUpdate({ target: enabledReviewRepos.fullName, set: { enabled } })
+    .returning();
+  const row = rows[0];
+  if (!row) {
+    throw new Error("Failed to update enabled review repo");
+  }
+  return { fullName: row.fullName, enabled: row.enabled ?? true };
+}
+
 export async function updateTeamSettings(
   updates: TeamSettingsUpdateInput,
 ): Promise<TeamSettings> {

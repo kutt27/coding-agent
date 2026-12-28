@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { env } from "./config/env.js";
 import { githubAuthRoutes } from "./routes/auth/github.js";
+import { notionAuthRoutes } from "./routes/auth/notion.js";
+import { slackAuthRoutes } from "./routes/auth/slack.js";
 import { agentInstructionRoutes } from "./routes/dashboard/agent-instructions.js";
 import { adminRoutes } from "./routes/dashboard/admin.js";
 import { chatRoutes } from "./routes/dashboard/chat.js";
@@ -10,6 +12,7 @@ import { meRoutes } from "./routes/dashboard/me.js";
 import { optionsRoutes } from "./routes/dashboard/options.js";
 import { planRoutes } from "./routes/dashboard/plans.js";
 import { profileRoutes } from "./routes/dashboard/profiles.js";
+import { repoRoutes } from "./routes/dashboard/repos.js";
 import { reviewStyleRoutes } from "./routes/dashboard/review-styles.js";
 import { reviewRoutes } from "./routes/dashboard/reviews.js";
 import { scheduleRoutes } from "./routes/dashboard/schedules.js";
@@ -36,6 +39,9 @@ export function createApp() {
   );
 
   app.route("/dashboard/api/auth", githubAuthRoutes);
+  app.route("/dashboard/api/slack", slackAuthRoutes);
+  app.route("/dashboard/api/notion", notionAuthRoutes);
+  app.route("/dashboard/api", repoRoutes);
   app.route("/dashboard/api", meRoutes);
   app.route("/dashboard/api", optionsRoutes);
   app.route("/dashboard/api", agentInstructionRoutes);

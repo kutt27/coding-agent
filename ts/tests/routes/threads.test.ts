@@ -11,6 +11,7 @@ const {
   listRuns,
   cancelRun,
   deleteThread,
+  fetchPrDiff,
 } = vi.hoisted(() => ({
   searchThreads: vi.fn(),
   getThread: vi.fn(),
@@ -22,6 +23,7 @@ const {
   listRuns: vi.fn(),
   cancelRun: vi.fn(),
   deleteThread: vi.fn(),
+  fetchPrDiff: vi.fn(),
 }));
 
 vi.mock("../../src/config/env.js", () => ({
@@ -42,6 +44,7 @@ vi.mock("../../src/services/langgraph.js", () => ({
   cancelRun,
   deleteThread,
 }));
+vi.mock("../../src/services/github.js", () => ({ fetchPrDiff }));
 
 import { threadRoutes } from "../../src/routes/dashboard/threads.js";
 import { SESSION_COOKIE, signSession } from "../../src/services/session.js";
@@ -389,5 +392,101 @@ describe("POST /threads/:threadId/commands", () => {
     });
 
     vi.unstubAllGlobals();
+  });
+});
+
+describe("GET /threads/sidebar and /threads/page", () => {
+  it("returns sidebar threads sorted by recency, capped at 50", async () => {
+    searchThreads.mockResolvedValue([
+      {
+        ...makeThread("old", { title: "Old" }),
+        updated_at: "2026-01-01T00:00:00.000Z",
+      },
+      {
+        ...makeThread("new", { title: "New" }),
+        updated_at: "2026-02-01T00:00:00.000Z",
+      },
+    ]);
+    const res = await threadRoutes.request("/threads/sidebar", {
+      headers: { Cookie: await cookieFor("alice") },
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.map((t: { id: string }) => t.id)).toEqual(["new", "old"]);
+  });
+
+  it("paginates threads with clamped limits", async () => {
+    searchThreads.mockResolvedValue([makeThread("t1")]);
+    const res = await threadRoutes.request("/threads/page?limit=1&offset=2", {
+      headers: { Cookie: await cookieFor("alice") },
+    });
+    expect(res.status).toBe(200);
+    expect(searchThreads).toHaveBeenCalledWith({ github_login: "alice" }, { limit: 1, offset: 2 });
+    const body = await res.json();
+    expect(body).toMatchObject({ limit: 1, offset: 2, nextOffset: 3 });
+    expect(body.threads).toHaveLength(1);
+
+    searchThreads.mockResolvedValue([]);
+    const empty = await threadRoutes.request("/threads/page?limit=500&offset=-3", {
+      headers: { Cookie: await cookieFor("alice") },
+    });
+    expect(searchThreads).toHaveBeenCalledWith(
+      { github_login: "alice" },
+      { limit: 100, offset: 0 },
+    );
+    expect((await empty.json()).nextOffset).toBeNull();
+  });
+});
+
+describe("GET /threads/:threadId/pr-diff", () => {
+  it("returns the PR diff for threads with a pull request", async () => {
+    getThread.mockResolvedValue(
+      makeThread("t1", {
+        repo_full_name: "acme/widgets",
+        pr: { number: 12, title: "Feature" },
+      }),
+    );
+    fetchPrDiff.mockResolvedValue("diff --git a/x b/x");
+
+    const res = await threadRoutes.request("/threads/t1/pr-diff", {
+      headers: { Cookie: await cookieFor("alice") },
+    });
+    expect(res.status).toBe(200);
+    expect(fetchPrDiff).toHaveBeenCalledWith("acme", "widgets", 12);
+    expect(await res.text()).toBe("diff --git a/x b/x");
+  });
+
+  it("returns 404 when there is no pull request or thread", async () => {
+    getThread.mockResolvedValue(makeThread("t1", { repo_full_name: "acme/widgets" }));
+    const noPr = await threadRoutes.request("/threads/t1/pr-diff", {
+      headers: { Cookie: await cookieFor("alice") },
+    });
+    expect(noPr.status).toBe(404);
+
+    getThread.mockResolvedValue({ detail: "not found" });
+    const missing = await threadRoutes.request("/threads/nope/pr-diff", {
+      headers: { Cookie: await cookieFor("alice") },
+    });
+    expect(missing.status).toBe(404);
+  });
+});
+
+describe("GET /threads/:threadId/recovery.patch", () => {
+  it("returns the recovery patch as an attachment", async () => {
+    getThread.mockResolvedValue(makeThread("t1", { recovery_patch: "diff --git a b" }));
+    const res = await threadRoutes.request("/threads/t1/recovery.patch", {
+      headers: { Cookie: await cookieFor("alice") },
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-disposition")).toContain("t1.patch");
+    expect(await res.text()).toBe("diff --git a b");
+  });
+
+  it("returns 404 when no patch exists", async () => {
+    getThread.mockResolvedValue(makeThread("t1"));
+    const res = await threadRoutes.request("/threads/t1/recovery.patch", {
+      headers: { Cookie: await cookieFor("alice") },
+    });
+    expect(res.status).toBe(404);
   });
 });

@@ -22,6 +22,24 @@ export interface GithubComment {
   body: string;
 }
 
+export interface InstallationRepo {
+  owner: string;
+  name: string;
+  fullName: string;
+}
+
+export async function listInstallationRepos(): Promise<InstallationRepo[]> {
+  const octokit = await getGithubClient();
+  const { data } = await octokit.rest.apps.listReposAccessibleToInstallation({
+    per_page: 100,
+  });
+  return data.repositories.map((repo) => ({
+    owner: repo.owner.login,
+    name: repo.name,
+    fullName: repo.full_name,
+  }));
+}
+
 export async function addIssueCommentReaction(args: {
   owner: string;
   repo: string;
