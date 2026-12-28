@@ -10,6 +10,7 @@ from agent.middleware import get_agent_middleware_stack
 from agent.prompt import build_agent_prompt
 from agent.tools import get_tools
 from agent.utils.model import build_model
+from agent.utils.sandbox import ensure_sandbox_for_thread
 
 
 def build_subagents(config: RunnableConfig | None = None) -> list[dict[str, Any]]:
@@ -45,6 +46,19 @@ def get_agent(config: RunnableConfig | None = None):
         github_login=configurable.get("github_login"),
         source=configurable.get("source"),
     )
+
+    thread_id = configurable.get("thread_id")
+    if isinstance(thread_id, str) and thread_id:
+        try:
+            ensure_sandbox_for_thread(
+                thread_id,
+                configurable=configurable,
+                repo=configurable.get("repo"),
+                github_token=configurable.get("github_token"),
+            )
+        except Exception:
+            # Sandbox creation failures are surfaced on first tool use instead.
+            pass
 
     return create_deep_agent(
         model=model,
