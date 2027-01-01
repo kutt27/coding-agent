@@ -76,9 +76,16 @@ cd python && uv run langgraph dev --no-browser
 set -a; source ts/.env; set +a
 pnpm --filter @open-swe/ts dev
 
+# Terminal 3 — dashboard UI (http://localhost:5173, proxies /dashboard/api to :3000)
+pnpm --filter @open-swe/ui dev
+
 # Health check
 curl http://localhost:3000/health
 ```
+
+Set `DASHBOARD_BASE_URL=http://localhost:5173` in `ts/.env` so OAuth redirects return
+to the UI. Build the UI for production with `pnpm --filter @open-swe/ui build`
+(static output in `ui/dist`).
 
 Webhook endpoints to expose to external services (use a tunnel such as ngrok in dev):
 
