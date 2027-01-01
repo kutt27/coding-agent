@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+.git
+.commandcode
+plan.md
+*.log
+.env
+ts/.env
