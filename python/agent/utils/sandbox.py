@@ -4,14 +4,20 @@ import asyncio
 import os
 import subprocess
 import tempfile
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from agent.runtime.constants import (
     DEFAULT_EXECUTION_TIMEOUT,
     DEFAULT_SANDBOX_PROVIDER,
     SANDBOX_PROVIDERS,
 )
-from agent.utils.sandbox_state import SandboxBackendProxy, get_sandbox, pop_sandbox, register_sandbox
+from agent.utils.sandbox_state import (
+    SandboxBackendProxy,
+    get_sandbox,
+    pop_sandbox,
+    register_sandbox,
+)
 
 ProviderFactory = Callable[[str, dict[str, Any] | None, str | None], Any]
 
@@ -185,7 +191,7 @@ def _create_daytona(thread_id: str, repo: dict[str, Any] | None, github_token: s
     _ = repo, github_token
     _require_env("DAYTONA_API_KEY", "daytona")
     try:
-        from langchain_daytona import DaytonaSandbox  # type: ignore[attr-defined]
+        pass  # type: ignore[attr-defined]
     except Exception as exc:
         raise RuntimeError(
             f"Failed to create daytona sandbox for {thread_id}: daytona integration unavailable ({exc})"

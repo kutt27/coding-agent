@@ -7,7 +7,6 @@ import types
 from typing import Any
 
 import httpx
-import pytest
 from langchain.agents.middleware import ModelRequest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
@@ -169,7 +168,9 @@ def test_pull_request_creation_guard():
 
 def test_workflow_push_guard():
     middleware = WorkflowPushGuardMiddleware()
-    handler = lambda req: ToolMessage(content="ran", tool_call_id="call-1", name="bash")
+
+    def handler(req):
+        return ToolMessage(content="ran", tool_call_id="call-1", name="bash")
 
     blocked = middleware.wrap_tool_call(
         tool_request("bash", {"command": "git push origin main"}),
@@ -203,7 +204,9 @@ def test_workflow_push_guard():
 
 def test_plan_mode_middleware():
     middleware = PlanModeMiddleware()
-    handler = lambda req: ToolMessage(content="ran", tool_call_id="call-1", name=req.tool_call["name"])
+
+    def handler(req):
+        return ToolMessage(content="ran", tool_call_id="call-1", name=req.tool_call["name"])
 
     blocked = middleware.wrap_tool_call(
         tool_request("read_repo_file", {"path": "a"}, {"plan_mode": True, "plan_status": "draft"}),

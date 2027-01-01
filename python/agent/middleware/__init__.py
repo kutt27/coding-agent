@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-from types import SimpleNamespace
 from typing import Any
 
 from langchain_core.runnables import RunnableConfig
 
-from agent.middleware._utils import configurable_from_runtime
 from agent.middleware.builtins import (
     build_model_call_limit_middleware,
     build_model_fallback_middleware,

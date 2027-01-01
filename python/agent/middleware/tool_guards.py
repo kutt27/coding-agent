@@ -20,7 +20,7 @@ def _with_tool_call(request: Any, tool_call: dict[str, Any]) -> Any:
     if dataclasses.is_dataclass(request):
         return dataclasses.replace(request, tool_call=tool_call)
     try:
-        setattr(request, "tool_call", tool_call)
+        request.tool_call = tool_call
     except Exception:
         pass
     return request
